@@ -1,46 +1,40 @@
-# speculative-decoding-tradeoffs
+# Modeling the cost of speculative decoding
 
-A small, dependency-light cost model for the **production tradeoffs** of
-speculative decoding: when does a bigger draft model stop paying off, what is
-the optimal draft length K, and how much does a cross-tokenizer pair lose to
-re-encoding overhead?
-
-This repo deliberately does **not** re-implement the draft/verify loop with
-real models. Instead it answers the sizing questions you face before you
-deploy: it combines a closed-form expression for expected tokens per
-verification cycle with a Monte Carlo simulator that validates it.
+Compare draft length, token acceptance rate and tokenizer overhead
+before selecting a speculative decoding configuration. The project
+checks an analytical cost model against a Monte Carlo simulation.
 
 ## The model
 
-Speculative decoding produces tokens in cycles: a drafter proposes K tokens,
-the target verifies them all in one forward pass, and a truncated-geometric
-prefix of them is accepted (plus one token the target always contributes —
-either the correction at the first rejection or a bonus token when all K
-pass). With per-token acceptance rate `alpha`:
+A drafter proposes $`K`$ tokens and a target model verifies them in one
+pass. The target emits a correction at the first rejection or a bonus
+token if the entire draft passes. With a constant acceptance probability
+$`\alpha`$ at each step, the expected number of output tokens per cycle is
 
-```
-E[tokens/cycle] = (1 - alpha^(K+1)) / (1 - alpha)
-cycle cost      = K * draft_cost + 1 + reencode_overhead   (in target-pass units)
-speedup         = E[tokens/cycle] / cycle cost
+```math
+\mathbb{E}[N]=\sum_{j=0}^{K}\alpha^j
 ```
 
-Three effects fall straight out of this model:
+For $`\alpha\ne1`$, this equals $`(1-\alpha^{K+1})/(1-\alpha)`$.
+When every proposal passes, the cycle emits $`K+1`$ tokens.
 
-1. **Bigger drafters can lose.** A large drafter raises `alpha` but its
-   per-pass cost grows faster; the small same-family drafter ends up with the
-   higher net speedup, matching what public benchmarks report for small vs
-   large drafters in the same model family.
-2. **K has a sweet spot.** Speedup is not monotonic in K — beyond the optimum,
-   extra draft tokens are mostly rejected but still billed.
-3. **Same-tokenizer pairs win.** Cross-tokenizer speculation (text-level
-   re-encoding) works but pays a fixed per-cycle tax, dropping it below the
-   same-family setup.
+Measure cost in target passes. Let $`c`$ be the cost of one draft token
+and $`h`$ the re-encoding overhead per cycle.
 
-Worst case (`alpha = 0`) each cycle still yields one target token, so output
-quality is untouched and throughput never collapses below roughly standard
-decoding.
+```math
+C=1+Kc+h,\qquad \mathrm{speedup}=\frac{\mathbb{E}[N]}{C}
+```
 
-## CODE MAP
+- A larger drafter can improve acceptance but lose throughput if its
+  extra work costs more than the accepted tokens save.
+- Each additional proposal costs another draft step even if an earlier
+  rejection makes that proposal unusable.
+- Re-encoding adds a fixed cost to every cycle for cross-tokenizer pairs.
+
+At zero acceptance, the target still emits one token per cycle. The
+speedup is then $`1/C`$, so drafting can be slower than ordinary decoding.
+
+## Code map
 
 | File | Responsibility |
 | --- | --- |
@@ -51,15 +45,7 @@ decoding.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    P[Drafter presets<br/>alpha, draft cost, re-encode tax] --> A[tradeoffs.py<br/>closed-form model]
-    P --> S[simulate.py<br/>Monte Carlo cycles]
-    A --> M[main.py]
-    S --> M
-    M --> T[comparison tables<br/>stdout]
-    M -->|--plot| G[speedup_vs_k.png]
-```
+![Modeling the cost of speculative decoding · Architecture and data flow](docs/architecture.svg)
 
 ## Run it
 

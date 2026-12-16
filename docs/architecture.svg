@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="562" height="549" viewBox="0 0 562 549" role="img" aria-labelledby="title description">
+  <title id="title">Modeling the cost of speculative decoding · Architecture and data flow</title>
+  <desc id="description">Drafter presets alpha, draft cost, re-encode tax → tradeoffs.py closed-form model. Drafter presets alpha, draft cost, re-encode tax → simulate.py Monte Carlo cycles. tradeoffs.py closed-form model → main.py. simulate.py Monte Carlo cycles → main.py. main.py → comparison tables stdout. main.py → speedup_vs_k.png (--plot).</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-code" class="glyph"><path d="M14 12 3 24l11 12m20-24 11 12-11 12M29 6 19 42"/></g>
+    <g id="i-pen" class="glyph"><path d="M6 42l3-13L35 3l10 10-26 26-13 3ZM28 10l10 10M9 29l10 10M26 43h17"/></g>
+    <g id="i-scale" class="glyph"><path d="M24 5v36m-10 1h20M6 12h36M10 12 2 29q8 10 16 0Zm28 0-8 17q8 10 16 0ZM2 29h16m12 0h16"/></g>
+  </defs>
+  <rect x="1" y="1" width="560" height="547" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M204.85,99.46 C192.83,111.44 179.99,124.23 168.07,136.11" class="edge-bg"/><path d="M204.85,99.46 C192.83,111.44 179.99,124.23 168.07,136.11" class="edge"/><polygon class="arrow" points="170.93,138.34 161.09,143.06 165.84,133.24"/></g>
+    <g class="gray"><path d="M303.89,99.46 C316.09,111.44 329.12,124.23 341.23,136.11" class="edge-bg"/><path d="M303.89,99.46 C316.09,111.44 329.12,124.23 341.23,136.11" class="edge"/><polygon class="arrow" points="343.5,133.29 348.33,143.08 338.45,138.44"/></g>
+    <g class="gray"><path d="M163.45,222.34 C176.9,234.17 191.86,247.34 205.69,259.5" class="edge-bg"/><path d="M163.45,222.34 C176.9,234.17 191.86,247.34 205.69,259.5" class="edge"/><polygon class="arrow" points="207.69,256.46 213.05,265.97 202.93,261.87"/></g>
+    <g class="gray"><path d="M345.91,222.34 C332.26,234.17 317.07,247.34 303.04,259.5" class="edge-bg"/><path d="M345.91,222.34 C332.26,234.17 317.07,247.34 303.04,259.5" class="edge"/><polygon class="arrow" points="305.69,261.97 295.54,265.99 300.97,256.52"/></g>
+    <g class="gray"><path d="M225.57,337.41 C207.58,358.57 184.02,386.27 164.02,409.78" class="edge-bg"/><path d="M225.57,337.41 C207.58,358.57 184.02,386.27 164.02,409.78" class="edge"/><polygon class="arrow" points="166.79,412.09 157.37,417.6 161.29,407.42"/></g>
+    <g class="gray"><path d="M282.42,337.41 C301.48,359.81 326.78,389.55 347.48,413.89" class="edge-bg"/><path d="M282.42,337.41 C301.48,359.81 326.78,389.55 347.48,413.89" class="edge"/><polygon class="arrow" points="350.15,411.47 354.08,421.65 344.66,416.14"/></g>
+    <g class="ink"><rect class="node" x="143.5" y="0" width="221" height="99" rx="14"/><circle class="well" cx="174.5" cy="49.5" r="20"/><use xlink:href="#i-pen" transform="translate(161.3,36.3) scale(.55)"/><text x="275" y="32.5" class="main">Drafter presets</text><text x="275" y="55.5" class="sub">alpha, draft cost,</text><text x="275" y="78.5" class="sub">re-encode tax</text></g>
+    <g class="violet"><rect class="node" x="0" y="146" width="242" height="76" rx="14"/><circle class="well" cx="31" cy="184" r="20"/><use xlink:href="#i-chip" transform="translate(17.8,170.8) scale(.55)"/><text x="142" y="178.5" class="main">tradeoffs.py</text><text x="142" y="201.5" class="sub">closed-form model</text></g>
+    <g class="blue"><rect class="node" x="268.5" y="146" width="241" height="76" rx="14"/><circle class="well" cx="299.5" cy="184" r="20"/><use xlink:href="#i-code" transform="translate(286.3,170.8) scale(.55)"/><text x="410" y="178.5" class="main">simulate.py</text><text x="410" y="201.5" class="sub">Monte Carlo cycles</text></g>
+    <g class="blue"><rect class="node" x="181" y="269" width="146" height="68" rx="14"/><circle class="well" cx="212" cy="303" r="20"/><use xlink:href="#i-code" transform="translate(198.8,289.8) scale(.55)"/><text x="275" y="309" class="main">main.py</text></g>
+    <g class="violet"><rect class="node" x="5.5" y="421" width="235" height="76" rx="14"/><circle class="well" cx="36.5" cy="459" r="20"/><use xlink:href="#i-scale" transform="translate(23.3,445.8) scale(.55)"/><text x="144" y="453.5" class="main">comparison tables</text><text x="144" y="476.5" class="sub">stdout</text></g>
+    <g class="green"><rect class="node" x="268" y="425" width="234" height="68" rx="14"/><circle class="well" cx="299" cy="459" r="20"/><use xlink:href="#i-check" transform="translate(285.8,445.8) scale(.55)"/><text x="406" y="465" class="main">speedup_vs_k.png</text></g>
+    <g class="gray"><rect class="pill" x="335.23" y="364" width="67" height="30" rx="10"/><text x="368.73" y="384.6" class="badge">--plot</text></g>
+  </g>
+</svg>
